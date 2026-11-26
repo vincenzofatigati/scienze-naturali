@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keplero e Newton – modello completo con esercizi</title>
+<meta name="description" content="Le tre leggi di Keplero e la gravitazione universale di Newton: simulazioni interattive e palestra di esercizi con correzione automatica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#18223f; --line:#2a3762;
+    --text:#e7ecff; --muted:#9aa6cf; --sun:#ffc94d; --planet:#5ab4ff;
+    --a:#ff7a8a; --b:#7be0b0; --accent:#8f7bff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+  header{padding:18px 22px 6px}
+  .home{display:inline-block;margin-bottom:8px;color:var(--accent);font-weight:600;text-decoration:none}
+  h1{font-size:22px;margin:0 0 4px}
+  header p{margin:0;color:var(--muted)}
+  .tabs{display:flex;gap:8px;padding:12px 22px 0;flex-wrap:wrap}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;font:inherit;font-weight:600}
+  .tab.on{background:var(--panel2);color:var(--text);border-bottom-color:var(--panel2)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 22px 22px}
+  .stage{background:var(--panel2);border:1px solid var(--line);border-radius:0 12px 12px 12px;position:relative;height:640px;align-self:start;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  button.b{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+  button.b:hover{border-color:var(--accent)}
+  button.b.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+  .chk{justify-content:flex-start}
+  .chk input{accent-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:3px 4px;text-align:right}
+  th{color:var(--muted);font-weight:600}
+  td:first-child,th:first-child{text-align:left}
+  .bar{height:8px;border-radius:4px;background:var(--accent);display:inline-block;vertical-align:middle}
+  .expl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 22px 22px}
+  .expl h2{margin:0 0 6px;font-size:18px}
+  .expl ol{margin:6px 0 0;padding-left:20px}
+  .formula{font-family:"JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;display:inline-block}
+  .readout{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+  .readout span:nth-child(odd){color:var(--muted)}
+  .big{font-size:17px;font-weight:700}
+  .hidden{display:none !important}
+  /* esercizi */
+  .exwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 22px 22px}
+  .exmain{background:var(--panel2);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:18px 20px}
+  .exmain h2{margin:6px 0 8px;font-size:19px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:rgba(143,123,255,.12);border:1px solid rgba(143,123,255,.35);padding:2px 8px;border-radius:20px}
+  .ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .ansrow input{background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit;font-family:"JetBrains Mono",monospace;padding:8px 10px;border-radius:8px;width:200px}
+  .ansrow input:focus{outline:none;border-color:var(--accent)}
+  .unit{color:var(--muted);font-family:"JetBrains Mono",monospace}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  .choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .choices button.b{text-align:left;padding:10px 12px;font-size:14px}
+  .choices button.ok{background:rgba(123,224,176,.18);border-color:#7be0b0}
+  .choices button.ko{background:rgba(255,122,138,.15);border-color:#ff7a8a}
+  .fb{margin-top:12px;font-weight:600}
+  .fb.ok{color:#7be0b0} .fb.ko{color:#ff7a8a}
+  .sol{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:10px 14px}
+  .sol p{margin:4px 0}
+  .formlist{font-size:13.5px}
+  .formlist div{margin:6px 0}
+  .formlist b{color:var(--muted);font-weight:600;display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+  @media (max-width:860px){main,.exwrap{grid-template-columns:1fr}.stage{min-height:360px;height:62vw}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../">← Tutte le pagine</a>
+  <h1>Keplero e Newton: il moto dei pianeti</h1>
+  <p>Le tre leggi di Keplero, la gravitazione universale e una palestra di esercizi con correzione automatica.</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<main data-show="l1 l2 l3 nw">
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+
+  <div class="side">
+    <div class="card" data-show="l1 l2">
+      <h3>Orbita</h3>
+      <label>Eccentricità <span class="mono" id="eVal">0.50</span></label>
+      <input type="range" id="e" min="0" max="0.95" step="0.01" value="0.5">
+      <div class="row" style="margin-top:6px">
+        <button class="b" data-e="0">Cerchio</button>
+        <button class="b" data-e="0.017">Terra</button>
+        <button class="b" data-e="0.093">Marte</button>
+        <button class="b" data-e="0.206">Mercurio</button>
+        <button class="b" data-e="0.6">Ellisse marcata</button>
+        <button class="b" data-e="0.9">Cometa</button>
+      </div>
+    </div>
+
+    <div class="card" data-show="l3">
+      <h3>Sistema solare</h3>
+      <div class="row">
+        <button class="b l3v on" data-v="int">Pianeti interni</button>
+        <button class="b l3v" data-v="gio">Fino a Giove</button>
+        <button class="b l3v" data-v="all">Tutti</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="b l3g on" data-g="0">Vista orbite</button>
+        <button class="b l3g" data-g="1">Grafico T–a (log-log)</button>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="o_x" checked> Pianeta immaginario X</label>
+      <label>Semiasse di X <span class="mono" id="xVal">2.50 UA</span></label>
+      <input type="range" id="xa" min="0" max="1000" step="1" value="500">
+    </div>
+
+    <div class="card" data-show="nw">
+      <h3>Condizioni di lancio</h3>
+      <label>Massa della stella M <span class="mono" id="mVal">1.00 M☉</span></label>
+      <input type="range" id="nm" min="0.25" max="4" step="0.05" value="1">
+      <label>Distanza di lancio r₀ <span class="mono" id="r0Val">1.00 UA</span></label>
+      <input type="range" id="nr" min="0.4" max="3" step="0.05" value="1">
+      <label>Velocità di lancio <span class="mono" id="fVal">0.80 v<sub>c</sub></span></label>
+      <input type="range" id="nf" min="0.4" max="1.6" step="0.01" value="0.8">
+      <div class="row" style="margin-top:6px">
+        <button class="b" data-f="0.6">Ellisse stretta</button>
+        <button class="b" data-f="1">Cerchio (v = v<sub>c</sub>)</button>
+        <button class="b" data-f="1.2">Ellisse larga</button>
+        <button class="b" data-f="1.4142">Fuga (√2·v<sub>c</sub>)</button>
+        <button class="b" data-f="1.55">Iperbole</button>
+      </div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="o_F" checked> Vettore forza gravitazionale</label>
+      <label class="chk"><input type="checkbox" id="o_V" checked> Vettore velocità</label>
+      <label class="chk"><input type="checkbox" id="o_P" checked> Traiettoria prevista dalla teoria</label>
+    </div>
+
+    <div class="card">
+      <h3>Animazione</h3>
+      <label>Velocità <span class="mono" id="spVal">1×</span></label>
+      <input type="range" id="sp" min="0.25" max="4" step="0.25" value="1">
+      <div class="row" style="margin-top:6px">
+        <button class="b" id="play">⏸ Pausa</button>
+        <button class="b" id="back" data-show="l1 l2">⏮ Indietro</button>
+        <button class="b" id="fwd" data-show="l1 l2">⏭ Avanti</button>
+        <button class="b" id="reset">↺ Dal perielio</button>
+      </div>
+    </div>
+
+    <div class="card" data-show="l1 l2">
+      <h3 data-show="l1">Mostra</h3>
+      <div data-show="l1">
+        <label class="chk"><input type="checkbox" id="o_foci" checked> Distanze dai due fuochi (r₁, r₂)</label>
+        <label class="chk"><input type="checkbox" id="o_axes" checked> Assi e semiassi (a, b, c)</label>
+        <label class="chk"><input type="checkbox" id="o_circle"> Confronta con un cerchio di raggio a</label>
+      </div>
+      <h3 data-show="l2">Intervalli di tempo</h3>
+      <div data-show="l2">
+        <label>Numero di intervalli uguali <span class="mono" id="nVal">12</span></label>
+        <input type="range" id="n" min="4" max="24" step="1" value="12">
+        <label class="chk"><input type="checkbox" id="o_all"> Mostra subito tutti i settori</label>
+        <label class="chk"><input type="checkbox" id="o_vel" checked> Vettore velocità</label>
+        <label class="chk"><input type="checkbox" id="o_ticks" checked> Posizioni a intervalli uguali</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Misure in tempo reale</h3>
+      <div class="readout mono" id="read"></div>
+    </div>
+
+    <div class="card" data-show="l2">
+      <h3>Settori misurati</h3>
+      <div id="tbl"></div>
+    </div>
+    <div class="card" data-show="l3">
+      <h3>T² / a³ per ogni pianeta</h3>
+      <div id="tbl3"></div>
+    </div>
+  </div>
+</main>
+
+<section class="expl" data-show="l1">
+  <h2>Prima legge</h2>
+  <p>Ogni pianeta percorre un'<b>ellisse</b> e il Sole non è al centro, ma occupa uno dei due <b>fuochi</b>. Un'ellisse è l'insieme dei punti per cui la somma delle distanze dai due fuochi è costante: <b>r₁ + r₂ = 2a</b>, dove <i>a</i> è il semiasse maggiore. L'eccentricità <i>e = c/a</i> dice quanto l'ellisse è "schiacciata": con <i>e = 0</i> i fuochi coincidono e si ottiene un cerchio.</p>
+  <p><b>Perielio</b>: punto più vicino al Sole, distanza a(1−e). <b>Afelio</b>: punto più lontano, distanza a(1+e).</p>
+  <b>Domande guida</b>
+  <ol>
+    <li>Metti in pausa in punti diversi dell'orbita: come cambiano r₁ e r₂? E la loro somma?</li>
+    <li>Premi «Terra»: l'orbita sembra un cerchio. Di quanto è lontano il Sole dal centro?</li>
+    <li>Porta l'eccentricità a 0.9: che cosa succede alla distanza tra perielio e afelio? Perché le comete compaiono solo per brevi periodi?</li>
+  </ol>
+</section>
+
+<section class="expl" data-show="l2">
+  <h2>Seconda legge</h2>
+  <p>Il segmento che congiunge il Sole al pianeta (<b>raggio vettore</b>) descrive <b>aree uguali in tempi uguali</b>. L'anno è diviso in intervalli di durata identica: ogni settore colorato corrisponde a uno di questi intervalli. La tabella misura l'area di ciascun settore (calcolata dal disegno) e la lunghezza dell'arco percorso.</p>
+  <p>Conseguenza: vicino al Sole il settore è "corto e largo", lontano è "lungo e stretto". Per coprire la stessa area, il pianeta deve muoversi <b>più velocemente al perielio</b> e <b>più lentamente all'afelio</b>. Al perielio e all'afelio vale <b>r<sub>p</sub>·v<sub>p</sub> = r<sub>a</sub>·v<sub>a</sub></b>: è la conservazione del momento angolare.</p>
+  <b>Domande guida</b>
+  <ol>
+    <li>Confronta l'area dei settori nella tabella: che cosa noti? E la lunghezza degli archi?</li>
+    <li>Osserva la freccia della velocità: dove è più lunga? Quante volte la velocità al perielio supera quella all'afelio?</li>
+    <li>Con l'orbita circolare (e = 0) come sono i settori? Perché in quel caso la velocità è costante?</li>
+  </ol>
+</section>
+
+<section class="expl" data-show="l3">
+  <h2>Terza legge</h2>
+  <p>Il quadrato del periodo di rivoluzione è proporzionale al cubo del semiasse maggiore: <span class="formula">T² / a³ = costante</span> per tutti i corpi che orbitano attorno allo <b>stesso</b> astro. Misurando T in anni e a in unità astronomiche (1 UA = distanza media Terra–Sole ≈ 150 milioni di km), per il Sistema Solare la costante vale 1, quindi <span class="formula">T² = a³</span></p>
+  <p>Keplero la trovò nel 1619 (<i>Harmonices Mundi</i>) cercando un'armonia numerica tra i pianeti; non sapeva <i>perché</i> valesse. La tabella mostra che T²/a³ resta ≈ 1 da Mercurio (88 giorni) a Nettuno (165 anni). Nel grafico logaritmico la legge diventa una retta di pendenza 3/2, perché log T = 3/2 · log a.</p>
+  <p>Conseguenza importante: i pianeti lontani non solo hanno più strada da fare, ma vanno anche <b>più piano</b>. Raddoppiando a, l'orbita è lunga il doppio, ma il periodo cresce di 2<sup>3/2</sup> ≈ 2,83 volte.</p>
+  <b>Domande guida</b>
+  <ol>
+    <li>Nella vista «Pianeti interni», quanti giri fa Mercurio mentre la Terra ne fa uno? Verifica con la tabella.</li>
+    <li>Sposta X a 4 UA: quanto dura il suo anno? E se lo porti a 9 UA? Prova a prevederlo prima con T = a<sup>3/2</sup>.</li>
+    <li>Nel grafico log-log tutti i pianeti stanno sulla stessa retta. Che cosa significherebbe un punto molto lontano dalla retta?</li>
+  </ol>
+</section>
+
+<section class="expl" data-show="nw">
+  <h2>La gravitazione universale di Newton</h2>
+  <p>Due corpi qualsiasi si attraggono con una forza diretta lungo la congiungente, proporzionale alle masse e inversamente proporzionale al quadrato della distanza:</p>
+  <div class="formula">F = G · M · m / r² &nbsp;&nbsp; G = 6,674 × 10⁻¹¹ N·m²/kg²</div>
+  <p>Nella simulazione nessuna orbita è "disegnata": il programma calcola solo, istante per istante, la forza F e il suo effetto sulla velocità. Le leggi di Keplero <b>emergono da sole</b>: con velocità minore di √2·v<sub>c</sub> la traiettoria è un'ellisse con il Sole in un fuoco (1ª legge); la forza è sempre diretta verso il Sole, quindi il momento angolare si conserva e le aree spazzate sono uguali (2ª legge).</p>
+  <p><b>Dalla forza alla terza legge</b> (orbita circolare di raggio r). La gravità fornisce la forza centripeta:</p>
+  <div class="formula">G·M·m / r² = m·v² / r &nbsp;→&nbsp; v = √(G·M / r)</div><br>
+  <div class="formula">v = 2πr / T &nbsp;→&nbsp; T² = (4π² / G·M) · r³</div>
+  <p>La costante di Keplero è quindi <b>4π²/(G·M)</b>: dipende solo dalla massa M dell'astro centrale, non da quella del pianeta (m si semplifica). Per questo si può "pesare" il Sole, la Terra o Giove misurando il periodo e la distanza di un corpo che vi orbita intorno. Nella simulazione la lettura T²/a³ vale esattamente 1/M (in anni²/UA³, con M in masse solari).</p>
+  <b>Domande guida</b>
+  <ol>
+    <li>Lancia a v = v<sub>c</sub>: perché l'orbita è circolare? Come si comporta la freccia della forza?</li>
+    <li>Lancia a 0,6·v<sub>c</sub> e osserva la freccia della forza al perielio e all'afelio: di quante volte cambia? Confronta con (r<sub>a</sub>/r<sub>p</sub>)².</li>
+    <li>Raddoppia la massa M lasciando invariati r₀ e la velocità relativa: come cambia il periodo? Controlla T²/a³.</li>
+    <li>Supera √2·v<sub>c</sub>: che cosa succede all'energia? Perché il pianeta non torna più?</li>
+  </ol>
+</section>
+
+<section class="exwrap" data-show="ex">
+  <div class="exmain">
+    <div class="row" id="exCats" style="margin-bottom:6px"></div>
+    <div class="mono" id="score" style="color:var(--muted);margin:6px 0 10px"></div>
+    <div id="exBox"></div>
+  </div>
+  <div class="side">
+    <div class="card formlist">
+      <h3>Formulario</h3>
+      <b>1ª legge</b>
+      <div class="mono">r₁ + r₂ = 2a &nbsp; e = c/a &nbsp; c² = a² − b²</div>
+      <div class="mono">r<sub>p</sub> = a(1−e) &nbsp; r<sub>a</sub> = a(1+e)</div>
+      <div class="mono">a = (r<sub>p</sub>+r<sub>a</sub>)/2 &nbsp; e = (r<sub>a</sub>−r<sub>p</sub>)/(r<sub>a</sub>+r<sub>p</sub>)</div>
+      <b>2ª legge</b>
+      <div class="mono">ΔA/Δt = costante</div>
+      <div class="mono">r<sub>p</sub>·v<sub>p</sub> = r<sub>a</sub>·v<sub>a</sub></div>
+      <div class="mono">v<sub>p</sub>/v<sub>a</sub> = (1+e)/(1−e)</div>
+      <b>3ª legge</b>
+      <div class="mono">T²/a³ = costante</div>
+      <div class="mono">Sistema Solare: T[anni]² = a[UA]³</div>
+      <b>Newton</b>
+      <div class="mono">F = G·M·m/r²</div>
+      <div class="mono">v<sub>c</sub> = √(G·M/r)</div>
+      <div class="mono">T² = 4π²·a³/(G·M)</div>
+      <div class="mono">M = 4π²·a³/(G·T²)</div>
+      <b>Costanti</b>
+      <div class="mono">G = 6,674×10⁻¹¹ N·m²/kg²</div>
+      <div class="mono">G·M<sub>Terra</sub> = 3,986×10¹⁴ m³/s²</div>
+      <div class="mono">R<sub>Terra</sub> = 6371 km</div>
+      <div class="mono">1 UA = 1,496×10⁸ km</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const TABS = ['l1','l2','l3','nw','ex'];
+  const TABN = {l1:'1ª legge · Orbite ellittiche', l2:'2ª legge · Aree uguali', l3:'3ª legge · Periodi e distanze', nw:'Gravitazione di Newton', ex:'✎ Esercizi'};
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2, A = 1, BASE_PERIOD = 16;
+  const S = { mode:TABS[0], e:0.5, N:12, speed:1, playing:true, M:0 };
+  const COLORS = ['#8f7bff','#ff7a8a','#7be0b0','#ffb057','#5ab4ff','#f27bd6'];
+  const it = (x,d) => x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  let W=0, H=0, dpr=1, stars=[];
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    const r = stage.getBoundingClientRect();
+    if (!r.width) return;
+    W = r.width; H = r.height;
+    cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars = Array.from({length:Math.round(W*H/2500)}, () => [Math.random()*W, Math.random()*H, Math.random()*1.2+0.2, Math.random()*0.5+0.2]);
+    if (S.mode==='nw') nwView();
+  }
+  window.addEventListener('resize', resize);
+
+  function bg(){
+    ctx.clearRect(0,0,W,H);
+    for (const [x,y,r,o] of stars){ ctx.globalAlpha=o; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); }
+    ctx.globalAlpha=1;
+  }
+  function label(t, x, y, color, align='left', font='600 13px Inter'){
+    ctx.font=font; ctx.textAlign=align; ctx.textBaseline='middle';
+    ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='rgba(11,16,32,.85)'; ctx.strokeText(t,x,y);
+    ctx.fillStyle=color; ctx.fillText(t,x,y);
+  }
+  function arrow(x1,y1,x2,y2,color,w=2.5){
+    const a=Math.atan2(y2-y1,x2-x1), h=10;
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=w;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4)); ctx.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4)); ctx.closePath(); ctx.fill();
+  }
+  function sun(x,y,R=28){
+    const g=ctx.createRadialGradient(x,y,2,x,y,R);
+    g.addColorStop(0,'#fff3c4'); g.addColorStop(.35,'#ffc94d'); g.addColorStop(1,'rgba(255,201,77,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.fill();
+  }
+
+  /* ================= 1ª e 2ª legge ================= */
+  const B = () => A*Math.sqrt(1 - S.e*S.e);
+  function solveE(M, e){
+    M = ((M % TAU) + TAU) % TAU;
+    let E = e < 0.8 ? M : Math.PI;
+    for (let i=0;i<40;i++){ const d=(E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); E -= d; if (Math.abs(d)<1e-12) break; }
+    return E;
+  }
+  function posM(M){ const E=solveE(M,S.e); return { x:A*(Math.cos(E)-S.e), y:B()*Math.sin(E), E }; }
+  const rOf = p => Math.hypot(p.x, p.y);
+  const vOf = r => Math.sqrt(Math.max(0, 2/r - 1/A));
+  let sc=1;
+  function layout(){ const pad = 70; sc = Math.min((W-pad*2)/(2*A), (H-pad*2)/(2*B())); }
+  const X = x => W/2 + (x + A*S.e)*sc;
+  const Y = y => H/2 - y*sc;
+  function sectorPts(M1, M2, steps){ const pts=[{x:0,y:0}]; for (let i=0;i<=steps;i++) pts.push(posM(M1 + (M2-M1)*i/steps)); return pts; }
+  function shoelace(pts){ let s=0; for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length]; s+=p.x*q.y-q.x*p.y;} return Math.abs(s)/2; }
+  function arcLen(pts){ let s=0; for(let i=2;i<pts.length;i++) s+=Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y); return s; }
+  function poly(pts, fill, stroke){
+    ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y))); ctx.closePath();
+    if (fill){ctx.fillStyle=fill;ctx.fill();} if (stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+  }
+
+  function drawK(){
+    layout(); bg();
+    const b=B(), c=A*S.e, cxm=-c;
+    const p = posM(S.M), r = rOf(p);
+    let sectors=[];
+    if (S.mode==='l2'){
+      const dM = TAU/S.N, cur = Math.floor(((S.M%TAU)+TAU)%TAU / dM);
+      for (let k=0;k<S.N;k++){
+        const full = $('o_all').checked || k<cur;
+        const M1=k*dM, M2 = full ? (k+1)*dM : (k===cur ? (((S.M%TAU)+TAU)%TAU) : null);
+        if (M2===null || M2<=M1) continue;
+        const pts = sectorPts(M1, M2, 60);
+        const col = COLORS[k%COLORS.length];
+        ctx.lineWidth=1; poly(pts, col+(full?'55':'88'), col);
+        sectors.push({k, pts, full, col});
+      }
+    }
+    if (S.mode==='l1' && $('o_circle').checked){
+      ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(154,166,207,.6)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(X(cxm),Y(0),A*sc,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle='rgba(231,236,255,.75)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(X(cxm),Y(0),A*sc,b*sc,0,0,TAU); ctx.stroke();
+    if (S.mode==='l1' && $('o_axes').checked){
+      ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(154,166,207,.55)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(X(cxm-A),Y(0)); ctx.lineTo(X(cxm+A),Y(0)); ctx.moveTo(X(cxm),Y(-b)); ctx.lineTo(X(cxm),Y(b)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='#9aa6cf'; ctx.beginPath(); ctx.arc(X(cxm),Y(0),3,0,TAU); ctx.fill();
+      label('C', X(cxm)-6, Y(0)+14, '#9aa6cf','right');
+      label('a', X(cxm+A/2), Y(0)-12, '#cfd6ff','center');
+      label('b', X(cxm)-10, Y(-b/2), '#cfd6ff','right');
+      if (S.e>0.08) label('c', X(cxm+c/2), Y(0)+14, '#cfd6ff','center');
+    }
+    if (S.mode==='l2' && $('o_ticks').checked){
+      for (let k=0;k<S.N;k++){ const q=posM(k*TAU/S.N); ctx.fillStyle='#e7ecff'; ctx.beginPath(); ctx.arc(X(q.x),Y(q.y),3,0,TAU); ctx.fill(); }
+    }
+    const per={x:A*(1-S.e),y:0}, af={x:-A*(1+S.e),y:0};
+    label('perielio', X(per.x)+8, Y(0)+16, '#cfd6ff');
+    label('afelio', X(af.x)-8, Y(0)+16, '#cfd6ff','right');
+    const F2={x:-2*c,y:0};
+    if (S.mode==='l1' && S.e>0){
+      ctx.strokeStyle='#9aa6cf'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(X(F2.x)-5,Y(0)-5); ctx.lineTo(X(F2.x)+5,Y(0)+5); ctx.moveTo(X(F2.x)+5,Y(0)-5); ctx.lineTo(X(F2.x)-5,Y(0)+5); ctx.stroke();
+      label('F₂ (vuoto)', X(F2.x), Y(0)-16, '#9aa6cf','center','500 12px Inter');
+    }
+    const r2 = Math.hypot(p.x-F2.x, p.y);
+    if (S.mode==='l1' && $('o_foci').checked){
+      ctx.lineWidth=2.5;
+      ctx.strokeStyle='#ffc94d'; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(p.x),Y(p.y)); ctx.stroke();
+      ctx.strokeStyle='#ff7a8a'; ctx.beginPath(); ctx.moveTo(X(F2.x),Y(0)); ctx.lineTo(X(p.x),Y(p.y)); ctx.stroke();
+      label('r₁', X(p.x/2)+8, Y(p.y/2)-8, '#ffc94d');
+      label('r₂', X((p.x+F2.x)/2)-8, Y(p.y/2)-8, '#ff7a8a','right');
+    }
+    if (S.mode==='l2'){
+      ctx.strokeStyle='rgba(255,201,77,.9)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(p.x),Y(p.y)); ctx.stroke();
+    }
+    sun(X(0),Y(0));
+    label(S.mode==='l1' && S.e>0 ? 'Sole = F₁' : 'Sole', X(0), Y(0)-26, '#ffc94d','center');
+    const v = vOf(r);
+    if (S.mode==='l2' && $('o_vel').checked){
+      let tx=-A*Math.sin(p.E), ty=b*Math.cos(p.E); const tl=Math.hypot(tx,ty); tx/=tl; ty/=tl;
+      const L=Math.min(55*v, 220);
+      arrow(X(p.x),Y(p.y),X(p.x)+tx*L,Y(p.y)-ty*L,'#7be0b0');
+      label('v', X(p.x)+tx*L+8, Y(p.y)-ty*L, '#7be0b0');
+    }
+    ctx.fillStyle='#5ab4ff'; ctx.beginPath(); ctx.arc(X(p.x),Y(p.y),8,0,TAU); ctx.fill();
+    ctx.strokeStyle='#cfe9ff'; ctx.lineWidth=1.5; ctx.stroke();
+
+    const read=$('read');
+    const vp=Math.sqrt((1+S.e)/(1-S.e)/A), va=Math.sqrt((1-S.e)/(1+S.e)/A);
+    if (S.mode==='l1'){
+      read.innerHTML = `<span>r₁ (Sole)</span><span>${r.toFixed(3)} a</span>
+        <span>r₂ (F₂)</span><span>${r2.toFixed(3)} a</span>
+        <span>r₁ + r₂</span><span class="big">${(r+r2).toFixed(3)} a</span>
+        <span>eccentricità</span><span>${S.e.toFixed(3)}</span>
+        <span>dist. perielio</span><span>${(A*(1-S.e)).toFixed(3)} a</span>
+        <span>dist. afelio</span><span>${(A*(1+S.e)).toFixed(3)} a</span>
+        <span>semiasse minore</span><span>b = ${b.toFixed(3)} a</span>`;
+    } else {
+      const frac = (((S.M%TAU)+TAU)%TAU)/TAU;
+      read.innerHTML = `<span>distanza dal Sole</span><span>${r.toFixed(3)} a</span>
+        <span>velocità attuale</span><span class="big">${v.toFixed(2)}</span>
+        <span>v al perielio</span><span>${vp.toFixed(2)}</span>
+        <span>v all'afelio</span><span>${va.toFixed(2)}</span>
+        <span>rapporto v_p / v_a</span><span>${(vp/va).toFixed(2)}</span>
+        <span>tempo trascorso</span><span>${(frac*100).toFixed(1)} % del periodo</span>`;
+      const tot=Math.PI*A*b;
+      const full=sectors.filter(s=>s.full).map(s=>({k:s.k,area:shoelace(s.pts),len:arcLen(s.pts),col:s.col}));
+      if (!full.length){ $('tbl').innerHTML='<span style="color:var(--muted)">Il primo settore si completa dopo 1/'+S.N+' di periodo…</span>'; }
+      else {
+        const maxL=Math.max(...full.map(f=>f.len));
+        $('tbl').innerHTML = `<table><tr><th>#</th><th>Δt</th><th>area</th><th>arco percorso</th></tr>` +
+          full.map(f=>`<tr><td><span style="color:${f.col}">■</span> ${f.k+1}</td><td>1/${S.N}</td>
+            <td class="mono">${(f.area/tot*100).toFixed(2)}%</td>
+            <td class="mono"><span class="bar" style="width:${Math.round(f.len/maxL*60)}px;background:${f.col}"></span> ${f.len.toFixed(3)}</td></tr>`).join('') +
+          `</table><div style="color:var(--muted);font-size:12px;margin-top:6px">Area in % dell'ellisse (attesa: ${(100/S.N).toFixed(2)}%). Arco in unità di a.</div>`;
+      }
+    }
+  }
+
+  /* ================= 3ª legge ================= */
+  const PL=[['Mercurio',0.387,0.241,'#c9c1b4'],['Venere',0.723,0.615,'#f1d08a'],['Terra',1.000,1.000,'#5ab4ff'],['Marte',1.524,1.881,'#ff7a5a'],
+            ['Giove',5.203,11.862,'#e0b080'],['Saturno',9.537,29.457,'#f0d9a0'],['Urano',19.19,84.01,'#9fe6ee'],['Nettuno',30.07,164.8,'#6a8cff']];
+  const L3={view:'int', graph:false, t:0, xa:2.5};
+  const VIEWN={int:4,gio:5,all:8}, YPS={int:0.25,gio:1.5,all:12};
+  const xaFromSlider = v => 0.2*Math.pow(200, v/1000);
+  function l3list(){
+    const list=PL.slice(0,VIEWN[L3.view]).map((p,i)=>({name:p[0],a:p[1],T:p[2],col:p[3],ph:i*1.9+0.4}));
+    if ($('o_x').checked) list.push({name:'X',a:L3.xa,T:Math.pow(L3.xa,1.5),col:'#8f7bff',ph:2.6,x:true});
+    return list;
+  }
+  function drawL3(){
+    bg();
+    const list=l3list();
+    if (L3.graph) drawGraph(list); else drawOrbits(list);
+    const ex=list.find(p=>p.x);
+    $('read').innerHTML = `<span>tempo trascorso</span><span class="big">${it(L3.t,2)} anni</span>
+      <span>giri della Terra</span><span>${Math.floor(L3.t)}</span>
+      <span>scala tempo</span><span>${it(YPS[L3.view]*S.speed,2)} anni/s</span>` +
+      (ex? `<span>X: semiasse a</span><span>${it(ex.a,2)} UA</span>
+      <span>X: periodo T</span><span class="big">${it(ex.T,2)} anni</span>
+      <span>X: T²/a³</span><span>${it(ex.T*ex.T/ex.a**3,3)}</span>`:'');
+    $('tbl3').innerHTML = `<table><tr><th>pianeta</th><th>a (UA)</th><th>T (anni)</th><th>T²/a³</th><th>giri</th></tr>` +
+      list.map(p=>`<tr><td><span style="color:${p.col}">●</span> ${p.name}</td><td class="mono">${it(p.a,3)}</td><td class="mono">${it(p.T,3)}</td><td class="mono">${it(p.T*p.T/p.a**3,3)}</td><td class="mono">${Math.floor(L3.t/p.T)}</td></tr>`).join('') +
+      `</table><div style="color:var(--muted);font-size:12px;margin-top:6px">Dati reali dei pianeti. Con T in anni e a in UA il rapporto vale ≈ 1 per tutti.</div>`;
+  }
+  function drawOrbits(list){
+    const maxA=Math.max(...list.map(p=>p.a));
+    const s=(Math.min(W,H)/2-46)/maxA, cx=W/2, cy=H/2;
+    for (const p of list){
+      ctx.strokeStyle = p.x ? 'rgba(143,123,255,.7)' : 'rgba(231,236,255,.28)'; ctx.lineWidth = p.x?1.8:1.2;
+      if (p.x) ctx.setLineDash([6,5]);
+      ctx.beginPath(); ctx.arc(cx,cy,p.a*s,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+    sun(cx,cy,Math.max(10,Math.min(26,0.25*s)));
+    for (const p of list){
+      const th=p.ph+TAU*L3.t/p.T, x=cx+p.a*s*Math.cos(th), y=cy-p.a*s*Math.sin(th);
+      ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(x,y,p.x?8:6,0,TAU); ctx.fill();
+      if (p.x){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }
+      if (p.a*s>16) label(p.name, x+10, y-10, p.col, 'left', '600 12px Inter');
+    }
+    label('scala: raggio massimo = '+it(maxA,1)+' UA', 14, H-16, '#9aa6cf','left','500 12px Inter');
+  }
+  function drawGraph(list){
+    const L=70,R=W-30,T=30,Bt=H-56;
+    const a0=Math.log10(0.2),a1=Math.log10(50),t0=Math.log10(0.08),t1=Math.log10(400);
+    const gx=a=>L+(Math.log10(a)-a0)/(a1-a0)*(R-L), gy=t=>Bt-(Math.log10(t)-t0)/(t1-t0)*(Bt-T);
+    const grid=()=>{ ctx.strokeStyle='rgba(154,166,207,.18)'; ctx.lineWidth=1; };
+    for (const a of [0.3,1,3,10,30]){ grid(); ctx.beginPath(); ctx.moveTo(gx(a),T); ctx.lineTo(gx(a),Bt); ctx.stroke(); label(String(a).replace('.',','),gx(a),Bt+16,'#9aa6cf','center','500 12px Inter'); }
+    for (const t of [0.1,0.3,1,3,10,30,100,300]){ grid(); ctx.beginPath(); ctx.moveTo(L,gy(t)); ctx.lineTo(R,gy(t)); ctx.stroke(); label(String(t).replace('.',','),L-8,gy(t),'#9aa6cf','right','500 12px Inter'); }
+    ctx.strokeStyle='rgba(231,236,255,.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,Bt); ctx.lineTo(R,Bt); ctx.stroke();
+    label('semiasse maggiore a (UA) — scala logaritmica',(L+R)/2,Bt+38,'#cfd6ff','center','600 13px Inter');
+    ctx.save(); ctx.translate(20,(T+Bt)/2); ctx.rotate(-Math.PI/2); label('periodo T (anni) — scala log',0,0,'#cfd6ff','center','600 13px Inter'); ctx.restore();
+    ctx.strokeStyle='#ffc94d'; ctx.lineWidth=2; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(gx(0.2),gy(Math.pow(0.2,1.5))); ctx.lineTo(gx(50),gy(Math.pow(50,1.5))); ctx.stroke(); ctx.setLineDash([]);
+    label('retta T = a^(3/2): pendenza 3/2', L+16, T+14, '#ffc94d','left');
+    for (const p of list){
+      const x=gx(p.a), y=gy(p.T);
+      ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(x,y,p.x?8:6,0,TAU); ctx.fill();
+      if (p.x){ ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }
+      label(p.name, x+10, y+12, p.col, 'left','600 12px Inter');
+    }
+  }
+
+  /* ================= Newton ================= */
+  const N={M:1,r0:1,f:0.8,x:1,y:0,vx:0,vy:0,t:0,trail:[],view:{cx:0,cy:0,hx:2,hy:2}};
+  const GMn=()=>4*Math.PI*Math.PI*N.M; // UA³/anno² per M in masse solari
+  function nwEl(){
+    const f2=N.f*N.f, e=Math.abs(f2-1), bound=f2<2-1e-9;
+    return {e, bound, a: bound? N.r0/(2-f2) : Infinity, p:N.r0*f2, om: N.f<1? Math.PI : 0};
+  }
+  function nwView(){
+    const el=nwEl(), r0=N.r0; let xmin,xmax,ymin,ymax;
+    if (el.bound){
+      const rp=el.a*(1-el.e), ra=el.a*(1+el.e), b=el.a*Math.sqrt(Math.max(0,1-el.e*el.e));
+      xmax=r0; xmin = N.f<1 ? -rp : -ra; ymax=b; ymin=-b;
+    } else { xmin=-3*r0; xmax=1.3*r0; ymin=-1.5*r0; ymax=4*r0; }
+    if (xmax-xmin>14*r0) xmin=xmax-14*r0;
+    if (ymax>6*r0){ ymax=6*r0; ymin=-ymax; }
+    N.view={cx:(xmin+xmax)/2, cy:(ymin+ymax)/2, hx:(xmax-xmin)/2*1.06+0.08*r0, hy:(ymax-ymin)/2*1.06+0.08*r0};
+  }
+  function nwLaunch(){
+    N.x=N.r0; N.y=0; N.vx=0; N.vy=N.f*Math.sqrt(GMn()/N.r0); N.t=0; N.trail=[{x:N.x,y:N.y}]; nwView();
+  }
+  function nwStep(Tt){
+    const GM=GMn(); let left=Tt, g=0;
+    while (left>1e-12 && g++<8000){
+      const r=Math.hypot(N.x,N.y), h=Math.min(left, 0.0015*TAU*Math.sqrt(r*r*r/GM));
+      let ax=-GM*N.x/(r*r*r), ay=-GM*N.y/(r*r*r);
+      N.vx+=ax*h/2; N.vy+=ay*h/2; N.x+=N.vx*h; N.y+=N.vy*h;
+      const r2=Math.hypot(N.x,N.y); ax=-GM*N.x/(r2*r2*r2); ay=-GM*N.y/(r2*r2*r2);
+      N.vx+=ax*h/2; N.vy+=ay*h/2; left-=h; N.t+=h;
+    }
+    const last=N.trail[N.trail.length-1];
+    if (!last || Math.hypot(N.x-last.x,N.y-last.y)>N.r0*0.004) N.trail.push({x:N.x,y:N.y});
+    if (N.trail.length>3000) N.trail.shift();
+    if (Math.hypot(N.x,N.y)>40*N.r0) nwLaunch();
+  }
+  function drawNW(){
+    bg();
+    const V=N.view, s=Math.min((W-60)/(2*V.hx),(H-60)/(2*V.hy));
+    const ox=x=>W/2+(x-V.cx)*s, oy=y=>H/2-(y-V.cy)*s;
+    const el=nwEl(), GM=GMn();
+    if ($('o_P').checked){
+      ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(154,166,207,.55)'; ctx.lineWidth=1.5; ctx.beginPath();
+      let started=false;
+      for (let i=0;i<=720;i++){
+        const th=-Math.PI+TAU*i/720, den=1+el.e*Math.cos(th-el.om);
+        if (den<0.02){ started=false; continue; }
+        const r=el.p/den; if (r>60*N.r0){ started=false; continue; }
+        const x=ox(r*Math.cos(th)), y=oy(r*Math.sin(th));
+        if (!started){ ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (N.trail.length>1){
+      ctx.strokeStyle='rgba(90,180,255,.85)'; ctx.lineWidth=2; ctx.beginPath();
+      N.trail.forEach((p,i)=> i?ctx.lineTo(ox(p.x),oy(p.y)):ctx.moveTo(ox(p.x),oy(p.y))); ctx.stroke();
+    }
+    sun(ox(0),oy(0),18+10*Math.cbrt(N.M));
+    label('M = '+it(N.M,2)+' M☉', ox(0), oy(0)-30, '#ffc94d','center');
+    const r=Math.hypot(N.x,N.y), v=Math.hypot(N.vx,N.vy), vc0=Math.sqrt(GM/N.r0);
+    const px=ox(N.x), py=oy(N.y);
+    if ($('o_F').checked){
+      const L=Math.max(8,Math.min(190,45*(N.r0/r)**2));
+      arrow(px,py,px-N.x/r*L,py+N.y/r*L,'#ffc94d');
+      label('F', px-N.x/r*L-10, py+N.y/r*L-10, '#ffc94d','center');
+    }
+    if ($('o_V').checked){
+      const L=Math.min(200,50*v/vc0);
+      arrow(px,py,px+N.vx/v*L,py-N.vy/v*L,'#7be0b0');
+      label('v', px+N.vx/v*L+10, py-N.vy/v*L, '#7be0b0');
+    }
+    ctx.fillStyle='#5ab4ff'; ctx.beginPath(); ctx.arc(px,py,7,0,TAU); ctx.fill();
+    ctx.strokeStyle='#cfe9ff'; ctx.lineWidth=1.5; ctx.stroke();
+
+    const E=v*v/2-GM/r;
+    const kind = Math.abs(N.f-1)<0.005 ? 'cerchio' : el.bound ? 'ellisse' : (Math.abs(N.f*N.f-2)<0.01 ? 'parabola (fuga)' : 'iperbole (fuga)');
+    const T = el.bound ? TAU*Math.sqrt(el.a**3/GM) : NaN;
+    $('read').innerHTML = `<span>distanza r</span><span>${it(r,3)} UA</span>
+      <span>velocità v</span><span>${it(v,2)} UA/anno = ${it(v*4.74,1)} km/s</span>
+      <span>forza F / F₀</span><span class="big">${it((N.r0/r)**2,3)}</span>
+      <span>energia (per kg)</span><span>${it(E,3)} ${E<0?'(&lt; 0: legato)':'(≥ 0: libero)'}</span>
+      <span>tipo di orbita</span><span class="big">${kind}</span>
+      <span>eccentricità e</span><span>${it(el.e,3)}</span>` +
+      (el.bound ? `<span>semiasse a</span><span>${it(el.a,3)} UA</span>
+      <span>periodo T</span><span>${it(T,3)} anni</span>
+      <span>T² / a³</span><span class="big">${it(T*T/el.a**3,3)} = 1/M</span>` : `<span>periodo T</span><span>— (non torna)</span>`) +
+      `<span>tempo trascorso</span><span>${it(N.t,2)} anni</span>`;
+  }
+
+  /* ================= loop ================= */
+  let last=performance.now();
+  function tick(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    if (S.playing && S.mode!=='ex'){
+      if (S.mode==='l1'||S.mode==='l2'){ S.M += TAU*dt*S.speed/BASE_PERIOD; if (S.M>=TAU) S.M-=TAU; }
+      else if (S.mode==='l3') L3.t += dt*S.speed*YPS[L3.view];
+      else if (S.mode==='nw') nwStep(dt*S.speed*0.2);
+    }
+    if (W){
+      if (S.mode==='l1'||S.mode==='l2') drawK();
+      else if (S.mode==='l3') drawL3();
+      else if (S.mode==='nw') drawNW();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ================= controlli ================= */
+  function setE(v){ S.e=+v; $('e').value=v; $('eVal').textContent=(+v).toFixed(3).replace(/0$/,''); }
+  $('e').oninput=e=>setE(e.target.value);
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setE(b.dataset.e));
+  $('sp').oninput=e=>{S.speed=+e.target.value; $('spVal').textContent=S.speed+'×';};
+  $('n').oninput=e=>{S.N=+e.target.value; $('nVal').textContent=S.N; S.M=0;};
+  $('play').onclick=()=>{S.playing=!S.playing; $('play').textContent=S.playing?'⏸ Pausa':'▶ Avvia';};
+  const step=()=> S.mode==='l2' ? TAU/S.N : TAU/48;
+  const snap=M=> S.mode==='l2' ? Math.round(M/step())*step() : M;
+  $('fwd').onclick=()=>{S.M=((snap(S.M)+step())%TAU+TAU)%TAU - (S.mode==='l2'?1e-9:0); if(S.M<0)S.M+=TAU;};
+  $('back').onclick=()=>{S.M=((snap(S.M)-step())%TAU+TAU)%TAU;};
+  $('reset').onclick=()=>{ if (S.mode==='l3') L3.t=0; else if (S.mode==='nw') nwLaunch(); else S.M=0; };
+
+  document.querySelectorAll('.l3v').forEach(b=>b.onclick=()=>{ L3.view=b.dataset.v; document.querySelectorAll('.l3v').forEach(x=>x.classList.toggle('on',x===b)); });
+  document.querySelectorAll('.l3g').forEach(b=>b.onclick=()=>{ L3.graph=b.dataset.g==='1'; document.querySelectorAll('.l3g').forEach(x=>x.classList.toggle('on',x===b)); });
+  $('xa').oninput=e=>{ L3.xa=xaFromSlider(+e.target.value); $('xVal').textContent=it(L3.xa,2)+' UA'; };
+
+  function setF(v){ N.f=+v; $('nf').value=v; $('fVal').innerHTML=it(N.f,2)+' v<sub>c</sub>'; nwLaunch(); }
+  $('nf').oninput=e=>setF(e.target.value);
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(b.dataset.f));
+  $('nm').oninput=e=>{ N.M=+e.target.value; $('mVal').textContent=it(N.M,2)+' M☉'; nwLaunch(); };
+  $('nr').oninput=e=>{ N.r0=+e.target.value; $('r0Val').textContent=it(N.r0,2)+' UA'; nwLaunch(); };
+
+  const RESETL={l1:'↺ Dal perielio',l2:'↺ Dal perielio',l3:'↺ t = 0',nw:'↺ Rilancia'};
+  function applyMode(m){
+    S.mode=m;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+    document.querySelectorAll('[data-show]').forEach(el=>el.classList.toggle('hidden', !el.dataset.show.split(' ').includes(m)));
+    if (RESETL[m]) $('reset').textContent=RESETL[m];
+    if (m==='l1'||m==='l2') S.M=0;
+    if (m==='l2' && S.e<0.3) setE(0.6);
+    if (m==='nw') nwLaunch();
+    if (m==='ex' && !EX.cur) newEx();
+    resize();
+  }
+  $('tabs').innerHTML = TABS.map(t=>`<button class="tab" data-mode="${t}">${TABN[t]}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>applyMode(t.dataset.mode));
+
+  /* ================= esercizi ================= */
+  const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const rd=(x,d)=>Math.round(x*10**d)/10**d;
+  function sci(x,s=3){
+    if (x===0) return '0';
+    const ex=Math.floor(Math.log10(Math.abs(x)));
+    if (ex>=-2 && ex<6) return it(x, Math.max(0, s-1-ex));
+    const m=x/10**ex; return it(m,s-1)+' × 10<sup>'+ex+'</sup>';
+  }
+  const GM_T=3.986e14, RT=6371, G=6.674e-11;
+  const CATN={k1:'1ª legge',k2:'2ª legge',k3:'3ª legge',nw:'Newton'};
+  const mc=(title,text,choices,expl)=>({title,text,choices,sol:`<p>${expl}</p>`});
+  const GEN=[
+    {cat:'k1',f(){ const rp=rd(R(0.3,5),2), ra=rd(rp*R(1.2,6),2), a=(rp+ra)/2, c=a-rp, e=c/a;
+      return {title:'Eccentricità da perielio e afelio', text:`Un corpo celeste ha distanza dal Sole al perielio r<sub>p</sub> = ${it(rp,2)} UA e all'afelio r<sub>a</sub> = ${it(ra,2)} UA. Calcola l'eccentricità dell'orbita.`, ans:e, unit:'', tol:0.02,
+      sol:`<p>Il semiasse maggiore è la media: a = (r<sub>p</sub> + r<sub>a</sub>)/2 = ${it(a,3)} UA.</p><p>La semidistanza focale: c = a − r<sub>p</sub> = ${it(c,3)} UA.</p><p>e = c/a = <b>${it(e,3)}</b> (equivalente: (r<sub>a</sub>−r<sub>p</sub>)/(r<sub>a</sub>+r<sub>p</sub>)).</p>`}; }},
+    {cat:'k1',f(){ const a=rd(R(1,30),2), e=rd(R(0.05,0.7),2), ra=a*(1+e), rp=a*(1-e); const askA=Math.random()<0.5;
+      return {title: askA?'Distanza all\'afelio':'Distanza al perielio', text:`Un'orbita ha semiasse maggiore a = ${it(a,2)} UA ed eccentricità e = ${it(e,2)}. Calcola la distanza dal Sole ${askA?"all'afelio":'al perielio'}.`, ans: askA?ra:rp, unit:'UA', tol:0.015,
+      sol:`<p>${askA?`r<sub>a</sub> = a(1 + e) = ${it(a,2)} · ${it(1+e,2)}`:`r<sub>p</sub> = a(1 − e) = ${it(a,2)} · ${it(1-e,2)}`} = <b>${it(askA?ra:rp,3)} UA</b>.</p>`}; }},
+    {cat:'k1',f(){ const a=rd(R(2,10),1), b=rd(a*R(0.6,0.97),2), c=Math.sqrt(a*a-b*b), e=c/a;
+      return {title:'Eccentricità dai semiassi', text:`Un'ellisse ha semiasse maggiore a = ${it(a,1)} cm e semiasse minore b = ${it(b,2)} cm. Calcola l'eccentricità.`, ans:e, unit:'', tol:0.02,
+      sol:`<p>Nell'ellisse c² = a² − b², quindi c = √(${it(a*a,2)} − ${it(b*b,2)}) = ${it(c,3)} cm.</p><p>e = c/a = <b>${it(e,3)}</b>.</p>`}; }},
+    {cat:'k1',f(){ return pick([
+      mc('Dove si trova il Sole?','In un\'orbita ellittica, il Sole si trova:',['in uno dei due fuochi','al centro dell\'ellisse','nel punto di perielio','esattamente in entrambi i fuochi'],'La prima legge colloca il Sole in un fuoco; l\'altro fuoco è vuoto. Il centro dell\'ellisse è a metà tra i due fuochi.'),
+      mc('Eccentricità nulla','Un\'orbita con eccentricità e = 0 è:',['una circonferenza','una parabola','un\'ellisse molto allungata','un segmento'],'Con e = 0 si ha c = 0: i due fuochi coincidono con il centro e l\'ellisse diventa una circonferenza.'),
+      mc('Somma delle distanze','Per ogni punto dell\'ellisse, la somma delle distanze dai due fuochi r₁ + r₂ vale:',['2a','a','2b','a + c'],'È la definizione stessa di ellisse: la somma è costante e uguale all\'asse maggiore 2a.'),
+      mc('L\'orbita terrestre','L\'eccentricità dell\'orbita terrestre è circa 0,017. Ciò significa che:',['l\'orbita è quasi circolare e le stagioni non dipendono dalla distanza','la Terra in estate è molto più vicina al Sole','l\'orbita è fortemente ellittica','il Sole si trova al centro esatto dell\'orbita'],'Con e ≈ 0,017 la distanza varia solo del ±1,7%. Le stagioni dipendono dall\'inclinazione dell\'asse terrestre: anzi, la Terra è al perielio a inizio gennaio.')
+    ]); }},
+    {cat:'k2',f(){ const e=rd(R(0.05,0.8),2), q=(1+e)/(1-e);
+      return {title:'Rapporto tra le velocità', text:`Un pianeta percorre un'orbita di eccentricità e = ${it(e,2)}. Di quante volte la velocità al perielio supera quella all'afelio?`, ans:q, unit:'volte', tol:0.02,
+      sol:`<p>Per la 2ª legge (conservazione del momento angolare) r<sub>p</sub>·v<sub>p</sub> = r<sub>a</sub>·v<sub>a</sub>, quindi v<sub>p</sub>/v<sub>a</sub> = r<sub>a</sub>/r<sub>p</sub>.</p><p>r<sub>a</sub>/r<sub>p</sub> = a(1+e) / a(1−e) = ${it(1+e,2)} / ${it(1-e,2)} = <b>${it(q,3)}</b>.</p>`}; }},
+    {cat:'k2',f(){ const rp=rd(R(0.5,3),2), ra=rd(rp*R(1.2,4),2), vp=rd(R(15,50),1), va=vp*rp/ra;
+      return {title:'Velocità all\'afelio', text:`Un asteroide passa al perielio a ${it(rp,2)} UA dal Sole con velocità ${it(vp,1)} km/s. All'afelio si trova a ${it(ra,2)} UA. Qual è la sua velocità all'afelio?`, ans:va, unit:'km/s', tol:0.015,
+      sol:`<p>Al perielio e all'afelio la velocità è perpendicolare al raggio vettore, e per la 2ª legge r<sub>p</sub>·v<sub>p</sub> = r<sub>a</sub>·v<sub>a</sub>.</p><p>v<sub>a</sub> = v<sub>p</sub> · r<sub>p</sub>/r<sub>a</sub> = ${it(vp,1)} · ${it(rp,2)}/${it(ra,2)} = <b>${it(va,2)} km/s</b>.</p>`}; }},
+    {cat:'k2',f(){ const T=Math.round(R(200,800)), d=Math.round(R(10,T/2)), fr=d/T*100;
+      return {title:'Frazione di area spazzata', text:`Un pianeta ha periodo di rivoluzione T = ${T} giorni. Quale percentuale dell'area dell'ellisse spazza il suo raggio vettore in ${d} giorni (in qualsiasi punto dell'orbita)?`, ans:fr, unit:'%', tol:0.01,
+      sol:`<p>Aree uguali in tempi uguali: l'area spazzata è proporzionale al tempo, indipendentemente dalla posizione.</p><p>Frazione = ${d}/${T} = <b>${it(fr,2)}%</b> dell'area totale.</p>`}; }},
+    {cat:'k2',f(){ return pick([
+      mc('Il punto più veloce','In quale punto dell\'orbita un pianeta si muove più velocemente?',['al perielio','all\'afelio','la velocità è uguale ovunque','agli estremi dell\'asse minore'],'Al perielio il raggio vettore è più corto: per spazzare la stessa area nello stesso tempo il pianeta deve percorrere un arco più lungo, quindi va più veloce.'),
+      mc('La Terra a gennaio','La Terra passa al perielio all\'inizio di gennaio. Quando si muove più velocemente lungo l\'orbita?',['all\'inizio di gennaio','all\'inizio di luglio','all\'equinozio di marzo','la velocità è costante'],'Al perielio la velocità orbitale è massima (circa 30,3 km/s contro 29,3 km/s all\'afelio di luglio). Per questo l\'inverno boreale è qualche giorno più corto dell\'estate.'),
+      mc('Che cosa si conserva','La seconda legge di Keplero è una conseguenza della conservazione:',['del momento angolare','dell\'energia cinetica','della massa','della quantità di moto lineare'],'La forza gravitazionale è centrale (sempre diretta verso il Sole), quindi non produce momento torcente: il momento angolare L = m·r·v⊥ resta costante, e con esso la velocità areolare.'),
+      mc('Orbita circolare','In un\'orbita perfettamente circolare, la seconda legge implica che:',['la velocità è costante in modulo','la velocità aumenta costantemente','il pianeta si ferma periodicamente','le aree spazzate crescono nel tempo'],'Se r è costante, per spazzare aree uguali in tempi uguali servono archi uguali in tempi uguali: moto circolare uniforme.')
+    ]); }},
+    {cat:'k3',f(){ const a=rd(R(0.3,40),2), T=Math.pow(a,1.5);
+      return {title:'Dal semiasse al periodo', text:`Un pianeta del Sistema Solare ha semiasse maggiore a = ${it(a,2)} UA. Calcola il suo periodo di rivoluzione in anni.`, ans:T, unit:'anni', tol:0.015,
+      sol:`<p>Con T in anni e a in UA: T² = a³, quindi T = a<sup>3/2</sup> = √(a³).</p><p>a³ = ${sci(a**3,4)} → T = √${sci(a**3,4)} = <b>${it(T,T<10?3:2)} anni</b>.</p>`}; }},
+    {cat:'k3',f(){ const T=rd(R(0.5,200),1), a=Math.pow(T,2/3);
+      return {title:'Dal periodo al semiasse', text:`Un asteroide impiega ${it(T,1)} anni per compiere un giro attorno al Sole. Qual è il semiasse maggiore della sua orbita, in UA?`, ans:a, unit:'UA', tol:0.015,
+      sol:`<p>Da T² = a³ si ricava a = T<sup>2/3</sup> = ∛(T²).</p><p>T² = ${sci(T*T,4)} → a = ∛${sci(T*T,4)} = <b>${it(a,3)} UA</b>.</p>`}; }},
+    {cat:'k3',f(){ const k=pick([2,3,4,9,16,0.25]), q=Math.pow(k,1.5);
+      return {title:'Confronto tra due orbite', text:`Due satelliti orbitano attorno allo stesso pianeta. Il semiasse dell'orbita del secondo è ${it(k,k<1?2:0)} volte quello del primo. Quante volte il periodo del secondo è quello del primo (T₂/T₁)?`, ans:q, unit:'', tol:0.01,
+      sol:`<p>Stesso corpo centrale → stessa costante: T₁²/a₁³ = T₂²/a₂³, quindi T₂/T₁ = (a₂/a₁)<sup>3/2</sup>.</p><p>T₂/T₁ = ${it(k,k<1?2:0)}<sup>3/2</sup> = <b>${it(q,3)}</b>.</p>`}; }},
+    {cat:'k3',f(){ const c=pick([['la cometa di Halley',75.3,0.967],['la cometa di Encke',3.30,0.848],['la cometa Swift-Tuttle',133,0.963],['la cometa 67P/Čurjumov-Gerasimenko',6.44,0.641]]);
+      const a=Math.pow(c[1],2/3), rp=a*(1-c[2]);
+      return {title:'Il perielio di una cometa', text:`${c[0][0].toUpperCase()+c[0].slice(1)} ha un periodo di ${it(c[1],c[1]<10?2:1)} anni e un'orbita di eccentricità e = ${it(c[2],3)}. A quale distanza minima dal Sole passa (perielio), in UA?`, ans:rp, unit:'UA', tol:0.03,
+      sol:`<p>3ª legge: a = T<sup>2/3</sup> = ${it(a,3)} UA.</p><p>1ª legge: r<sub>p</sub> = a(1 − e) = ${it(a,3)} · ${it(1-c[2],3)} = <b>${it(rp,3)} UA</b>.</p><p>All'afelio si allontana fino a a(1+e) = ${it(a*(1+c[2]),2)} UA.</p>`}; }},
+    {cat:'k3',f(){ return pick([
+      mc('Quadruplicare la distanza','Se un pianeta ha semiasse maggiore 4 volte quello di un altro pianeta dello stesso sistema, il suo periodo è:',['8 volte più lungo','4 volte più lungo','16 volte più lungo','2 volte più lungo'],'T₂/T₁ = (a₂/a₁)<sup>3/2</sup> = 4<sup>3/2</sup> = √64 = 8.'),
+      mc('Per chi vale la costante','Il rapporto T²/a³ ha lo stesso valore per:',['tutti i corpi che orbitano attorno allo stesso astro','tutti i corpi dell\'universo','solo i pianeti con la stessa massa','solo le orbite circolari'],'La costante vale 4π²/(G·M): dipende dalla massa M del corpo centrale. Le lune di Giove hanno una costante diversa da quella dei pianeti attorno al Sole.'),
+      mc('Velocità e distanza','Secondo la terza legge, i pianeti più lontani dal Sole:',['si muovono più lentamente lungo l\'orbita','si muovono più velocemente','hanno tutti la stessa velocità','hanno un periodo più breve'],'La velocità media è 2πa/T ∝ a/a<sup>3/2</sup> = a<sup>−1/2</sup>: Nettuno va a circa 5,4 km/s, la Terra a 30 km/s.')
+    ]); }},
+    {cat:'nw',f(){ const pm=pick([1,1,2,3]), k=pick([2,3,4,0.5,10]), q=pm/(k*k);
+      return {title:'Come cambia la forza', text: pm===1 ? `La distanza tra due corpi viene moltiplicata per ${it(k,k<1?1:0)}. Per quale fattore viene moltiplicata la forza gravitazionale (F'/F)?` : `La massa di uno dei due corpi viene moltiplicata per ${pm} e la distanza tra i due per ${it(k,k<1?1:0)}. Calcola F'/F.`, ans:q, unit:'', tol:0.01,
+      sol:`<p>F = G·M·m/r²: la forza è proporzionale alle masse e inversamente proporzionale al quadrato della distanza.</p><p>F'/F = ${pm>1?pm+' / ':'1 / '}${it(k,k<1?1:0)}² = ${pm>1?pm:1} / ${it(k*k,k<1?2:0)} = <b>${it(q,4)}</b>.</p>`}; }},
+    {cat:'nw',f(){ const h=pick([400,550,800,1200,2000,8000,20200]), r=(RT+h)*1e3, T=TAU*Math.sqrt(r**3/GM_T)/60;
+      return {title:'Periodo di un satellite', text:`Un satellite orbita attorno alla Terra su un'orbita circolare a ${h} km di quota. Calcola il suo periodo in minuti. (G·M<sub>T</sub> = 3,986×10¹⁴ m³/s², R<sub>T</sub> = 6371 km)`, ans:T, unit:'min', tol:0.015,
+      sol:`<p>Raggio dell'orbita: r = R<sub>T</sub> + h = ${RT+h} km = ${sci(r,4)} m.</p><p>T = 2π·√(r³/(G·M)) = 2π·√(${sci(r**3,4)} / 3,986×10¹⁴) = ${sci(T*60,4)} s</p><p>T = <b>${it(T,1)} min</b>${h===400?' (come la Stazione Spaziale Internazionale)':h===20200?' (come i satelliti GPS)':''}.</p>`}; }},
+    {cat:'nw',f(){ const Th=pick([2,6,12,23.934,48]), Ts=Th*3600, r=Math.cbrt(GM_T*Ts*Ts/(4*Math.PI**2))/1000;
+      return {title:'Raggio dell\'orbita dal periodo', text:`Quale deve essere il raggio (dal centro della Terra) dell'orbita circolare di un satellite con periodo di ${it(Th,Th%1?3:0)} ore? Esprimi il risultato in km. (G·M<sub>T</sub> = 3,986×10¹⁴ m³/s²)`, ans:r, unit:'km', tol:0.015,
+      sol:`<p>Da T² = 4π²r³/(G·M): r = ∛(G·M·T²/(4π²)).</p><p>T = ${sci(Ts,5)} s → r = ∛(3,986×10¹⁴ · ${sci(Ts*Ts,4)} / 39,48) = ${sci(r*1000,4)} m</p><p>r = <b>${it(r,0)} km</b>${Th===23.934?' — è l\'orbita geostazionaria: il satellite resta fermo sopra lo stesso punto dell\'equatore.':''}</p>`}; }},
+    {cat:'nw',f(){ const c=pick([['del Sole','la Terra',1.496e8,365.25],['della Terra','la Luna',384400,27.32],['di Giove','Io',421700,1.769],['di Giove','Europa',671034,3.551],['di Saturno','Titano',1221870,15.945],['di Marte','Fobos',9376,0.3189]]);
+      const a=c[2]*1e3, T=c[3]*86400, M=4*Math.PI**2*a**3/(G*T*T);
+      return {title:'Pesare un corpo celeste', text:`${c[1][0].toUpperCase()+c[1].slice(1)} orbita a una distanza media di ${it(c[2],0)} km con un periodo di ${it(c[3],c[3]<1?4:c[3]<10?3:2)} giorni. Calcola la massa ${c[0]} in kg. (G = 6,674×10⁻¹¹ N·m²/kg²)`, ans:M, unit:'kg', tol:0.03,
+      sol:`<p>Dalla 3ª legge nella forma di Newton: M = 4π²·a³/(G·T²).</p><p>a = ${sci(a,4)} m, T = ${sci(T,4)} s.</p><p>M = 39,48 · ${sci(a**3,4)} / (6,674×10⁻¹¹ · ${sci(T*T,4)}) = <b>${sci(M,3)} kg</b>.</p><p>La massa del corpo in orbita non compare: si semplifica.</p>`}; }},
+    {cat:'nw',f(){ const h=pick([300,500,1000,5000,35786]), r=(RT+h)*1e3, v=Math.sqrt(GM_T/r)/1000;
+      return {title:'Velocità orbitale', text:`A quale velocità deve muoversi un satellite in orbita circolare a ${h} km di quota sulla Terra? Risultato in km/s. (G·M<sub>T</sub> = 3,986×10¹⁴ m³/s², R<sub>T</sub> = 6371 km)`, ans:v, unit:'km/s', tol:0.015,
+      sol:`<p>Gravità = forza centripeta: G·M·m/r² = m·v²/r → v = √(G·M/r).</p><p>r = ${RT+h} km = ${sci(r,4)} m → v = √(3,986×10¹⁴ / ${sci(r,4)}) = <b>${it(v,2)} km/s</b>.</p>`}; }},
+    {cat:'nw',f(){ return pick([
+      mc('Raddoppiare la distanza','Se la distanza tra due corpi raddoppia, la forza gravitazionale tra loro:',['diventa un quarto','dimezza','raddoppia','resta uguale'],'F ∝ 1/r²: con r → 2r la forza diventa F/2² = F/4.'),
+      mc('Pianeti leggeri e pesanti','Due pianeti di massa molto diversa percorrono orbite con lo stesso semiasse attorno alla stessa stella. I loro periodi sono:',['uguali','più breve per il pianeta più pesante','più lungo per il pianeta più pesante','dipendono dalla densità dei pianeti'],'In T² = 4π²a³/(G·M) compare solo la massa M della stella: la massa m del pianeta si semplifica (a rigore conta M + m, ma m è trascurabile).'),
+      mc('Velocità di fuga','Un corpo viene lanciato perpendicolarmente al raggio con velocità √2 volte quella circolare. La sua traiettoria è:',['una parabola: sfugge e non torna','una circonferenza','un\'ellisse più piccola','una spirale che cade sulla stella'],'A √2·v<sub>c</sub> l\'energia totale è esattamente zero: il corpo ha l\'energia minima per allontanarsi all\'infinito. Prova nella scheda Newton.'),
+      mc('La massa nella formula','Nella formula T² = 4π²a³/(G·M), M è la massa:',['del corpo centrale attorno a cui si orbita','del corpo in orbita','sempre della Terra','dell\'intero Sistema Solare'],'È la massa dell\'astro centrale: per questo i periodi dei satelliti permettono di misurare la massa dei pianeti.'),
+      mc('La mela e la Luna','Newton capì che la Luna "cade" verso la Terra come una mela. La Luna non precipita perché:',['ha una velocità tangenziale che la fa continuamente "mancare" la Terra','la gravità non arriva fino a lei','è respinta dal Sole','la sua massa è troppo piccola'],'La Luna cade di continuo verso la Terra, ma si muove di lato così in fretta che la superficie terrestre "si curva via" sotto di lei: è il cannone di Newton.')
+    ]); }}
+  ];
+  const EX={cat:'all',cur:null,done:false,counted:false,ok:0,tot:0,order:[]};
+  const cats=[['all','Tutti'],['k1','1ª legge'],['k2','2ª legge'],['k3','3ª legge'],['nw','Newton']];
+  $('exCats').innerHTML = cats.map(([k,n])=>`<button class="b excat${k==='all'?' on':''}" data-c="${k}">${n}</button>`).join('');
+  document.querySelectorAll('.excat').forEach(b=>b.onclick=()=>{ EX.cat=b.dataset.c; document.querySelectorAll('.excat').forEach(x=>x.classList.toggle('on',x===b)); newEx(); });
+  function newEx(){
+    const pool=GEN.filter(g=>EX.cat==='all'||g.cat===EX.cat);
+    let g, q, guard=0;
+    do { g=pick(pool); q=g.f(); } while (EX.cur && q.title===EX.cur.title && guard++<6);
+    q.cat=g.cat; EX.cur=q; EX.counted=false;
+    if (q.choices){ EX.order=q.choices.map((_,i)=>i).sort(()=>Math.random()-0.5); }
+    renderEx();
+  }
+  function score(){ $('score').textContent = EX.tot ? `Punteggio: ${EX.ok} / ${EX.tot} al primo tentativo` : 'Punteggio: rispondi al primo esercizio'; }
+  function count(ok){ if (!EX.counted){ EX.counted=true; EX.tot++; if (ok) EX.ok++; score(); } }
+  function renderEx(){
+    const q=EX.cur;
+    let h=`<span class="tag">${CATN[q.cat]}</span><h2>${q.title}</h2><p>${q.text}</p>`;
+    if (q.choices) h+=`<div class="choices">`+EX.order.map(i=>`<button class="b ch" data-i="${i}">${q.choices[i]}</button>`).join('')+`</div>`;
+    else h+=`<div class="ansrow"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="risposta"><span class="unit">${q.unit||''}</span><button class="b on" id="chk">Verifica</button></div><div class="hint">Puoi usare virgola o punto; per le potenze di 10 scrivi per esempio 1,9e27 oppure 1,9×10^27. Tolleranza: ±${Math.round(q.tol*1000)/10}%.</div>`;
+    h+=`<div id="fb" class="fb"></div><div class="row" style="margin-top:14px"><button class="b" id="solb">Mostra soluzione</button><button class="b on" id="nx">Nuovo esercizio →</button></div><div id="solBox" class="sol hidden">${q.sol}</div>`;
+    $('exBox').innerHTML=h;
+    $('nx').onclick=newEx;
+    $('solb').onclick=()=>{ $('solBox').classList.toggle('hidden'); if (!q.choices && !EX.counted) count(false); };
+    if (q.choices){
+      document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+        const ok=+b.dataset.i===0; count(ok);
+        b.classList.add(ok?'ok':'ko');
+        if (ok){ document.querySelector('.ch[data-i="0"]').classList.add('ok'); $('fb').className='fb ok'; $('fb').textContent='✓ Esatto!'; $('solBox').classList.remove('hidden'); }
+        else { $('fb').className='fb ko'; $('fb').textContent='✗ Non è questa. Riprova oppure guarda la soluzione.'; }
+      });
+    } else {
+      const check=()=>{
+        let s=$('ans').value.trim().replace(/\s/g,'').replace(/,/g,'.').replace(/[x×·*]10\^?/i,'e');
+        const v=Number(s);
+        if (!s || !isFinite(v)){ $('fb').className='fb ko'; $('fb').textContent='Scrivi un numero.'; return; }
+        const ok=Math.abs(v-q.ans)<=Math.abs(q.ans)*q.tol; count(ok);
+        if (ok){ $('fb').className='fb ok'; $('fb').innerHTML=`✓ Corretto! Valore atteso: ${sci(q.ans,4)} ${q.unit||''}`; $('solBox').classList.remove('hidden'); }
+        else { $('fb').className='fb ko'; $('fb').textContent='✗ Non ancora. Ricontrolla i calcoli e le unità di misura, oppure guarda la soluzione.'; }
+      };
+      $('chk').onclick=check;
+      $('ans').onkeydown=e=>{ if (e.key==='Enter') check(); };
+    }
+    score();
+  }
+
+  $('xa').dispatchEvent(new Event('input'));
+  setE(0.5);
+  applyMode(TABS[0]);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

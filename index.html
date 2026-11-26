@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scienze naturali interattive</title>
+<meta name="description" content="Pagine interattive di scienze naturali per la scuola: simulazioni ed esercizi con correzione automatica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--line:#2a3762;--text:#e7ecff;--muted:#9aa6cf;--accent:#8f7bff;--sun:#ffc94d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;
+  background-image:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(1px 1px at 40% 80%,#fff5,transparent),radial-gradient(1px 1px at 85% 20%,#fff7,transparent);background-size:300px 300px}
+main{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px) 56px}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.05;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 28px;max-width:60ch}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;height:100%;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--sun);border-radius:14px;padding:18px 20px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+a.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sym{font-size:1.8rem;line-height:1}
+h2{margin:0;font-size:1.25rem}
+.desc{color:var(--muted);font-size:.97rem;margin:0}
+.go{margin-top:auto;padding-top:6px;font-weight:700;color:var(--accent)}
+footer{margin-top:36px;color:var(--muted);font-size:.9rem}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Scienze naturali interattive</h1>
+  <p class="lead">Simulazioni da usare in classe o a casa, dal computer o dal tablet. Ogni pagina unisce un modello interattivo, una spiegazione con domande guida ed esercizi con correzione automatica.</p>
+  <ul>
+    <li><a class="card" href="keplero-newton/">
+      <span class="sym">☉ ⟳</span>
+      <h2>Keplero e Newton</h2>
+      <p class="desc">Le tre leggi di Keplero e la gravitazione universale: orbite ellittiche, aree uguali in tempi uguali, il grafico T–a del Sistema Solare, lanci di pianeti con la forza di Newton e una palestra di esercizi generati a caso.</p>
+      <span class="go">Apri →</span></a></li>
+  </ul>
+  <footer>Materiali didattici a cura di Vincenzo Fatigati · <a href="https://github.com/vincenzofatigati/scienze-naturali">codice su GitHub</a></footer>
+</main>
+</body>
+</html>
